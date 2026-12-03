@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lab Arsitektur Layanan · Pertemuan 07</title>
+  <link rel="stylesheet" href="gaya.css">
+  <script defer src="layanan.js"></script>
+  <script defer src="antarmuka.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap"><b>LAB / ARSITEKTUR</b><span>Praktikum mandiri · 07</span></div></header>
+  <main class="wrap">
+    <p class="eyebrow">Advanced Software Design and Architecture</p>
+    <h1>Arsitektur layanan</h1>
+    <p class="intro">Jika satu komponen berhenti, fitur mana yang masih bisa dipakai? Kirim permintaan, putuskan satu jalur, lalu bandingkan jejaknya.</p>
+    <noscript>Aktifkan JavaScript di peramban untuk menjalankan simulasi.</noscript>
+    <nav aria-label="Pilih studi kasus">
+      <button id="mode-bank" aria-pressed="true" aria-controls="bank"><span>01</span> Bank · SOA</button>
+      <button id="mode-toko" aria-pressed="false" aria-controls="toko"><span>02</span> Toko · Microservices</button>
+    </nav>
+    <div class="layout">
+      <div>
+        <section id="bank" class="panel" aria-labelledby="judul-bank">
+          <p class="eyebrow">Studi kasus 01 / Integrasi sistem lama</p>
+          <h2 id="judul-bank">Satu nasabah, tiga sistem</h2>
+          <p>Aplikasi bank meminta data nasabah simulasi <b>N-01</b>. Ketiga sistem lama memakai format berbeda; bus menyajikan hasil dengan satu kontrak.</p>
+          <p class="route">Aplikasi bank <span>→</span> ESB <span>→</span> Layanan bank</p>
+          <div class="controls">
+            <label for="operasi">Permintaan nasabah</label>
+            <select id="operasi">
+              <option value="semua">Ringkasan nasabah (tiga layanan)</option>
+              <option value="tabungan">Saldo tabungan</option>
+              <option value="kartu">Tagihan kartu kredit</option>
+              <option value="pinjaman">Sisa pinjaman</option>
+            </select>
+            <div class="actions"><button id="kirim" class="primary">Kirim permintaan</button><button id="registry">Lihat registry</button></div>
+          </div>
+          <div class="fault"><div><strong>Kondisi ESB</strong><small id="status-bus">Aktif</small></div><button id="ubah-bus">Matikan ESB</button></div>
+        </section>
+        <section id="toko" class="panel" aria-labelledby="judul-toko" hidden>
+          <p class="eyebrow">Studi kasus 02 / Kapabilitas bisnis</p>
+          <h2 id="judul-toko">Dari katalog ke pengiriman</h2>
+          <p>Buka katalog dan tambahkan barang. Saat checkout, keranjang meminta pembayaran. Pengiriman baru dibuat setelah pembayaran berhasil.</p>
+          <p class="route">Pelanggan <span>→</span> API Gateway <span>→</span> Layanan tujuan</p>
+          <div class="actions"><button id="katalog" class="primary">Buka katalog</button><button id="keranjang">Lihat keranjang</button><button id="bayar">Bayar &amp; kirim</button></div>
+          <div class="fault"><div><strong>Kondisi pembayaran</strong><small id="status-bayar">Aktif</small></div><button id="ubah-bayar">Matikan pembayaran</button></div>
+        </section>
+        <section class="panel result" aria-labelledby="judul-hasil">
+          <p class="eyebrow">Respons terakhir</p><h2 id="judul-hasil" aria-live="polite"></h2>
+          <div id="hasil"></div>
+        </section>
+      </div>
+      <aside class="panel trace">
+        <p class="eyebrow">Observasi</p><h2>Jejak panggilan</h2>
+        <p id="keterangan-jejak"></p><ol id="jejak"></ol>
+      </aside>
+    </div>
+    <details class="panel notes">
+      <summary>Diskusi C4 · Apa yang bisa disimpulkan?</summary>
+      <p><b>Bank:</b> Bandingkan permintaan ringkasan dengan saldo tabungan saja. ESB merutekan keduanya, tetapi hanya ringkasan yang membutuhkan ketiga penyedia. Saat ESB mati, penyedia tetap ada; aplikasi kehilangan jalur menuju penyedia.</p>
+      <p><b>Toko:</b> Saat pembayaran mati, bandingkan jejak checkout dengan jejak katalog. Operasi yang tidak membutuhkan pembayaran tetap berjalan. Keranjang yang gagal dibayar tetap berisi barang untuk percobaan berikutnya.</p>
+      <p><b>Keputusan:</b> Integrasi bank mengutamakan kontrak yang dapat dipakai ulang. Toko dengan beban katalog tinggi dapat mempertimbangkan penskalaan katalog saja. Untuk tim kecil, biaya mengelola banyak layanan bisa melebihi manfaat rilis mandiri.</p>
+    </details>
+    <footer>Model logika dalam satu peramban. Seluruh data fiktif dan kembali ke awal saat halaman dimuat ulang. Tidak ada pembayaran sungguhan.</footer>
+  </main>
+</body>
+</html>
